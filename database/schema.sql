@@ -1,5 +1,5 @@
 -- schema.sql
--- Run once against a fresh Postgres database to create the Sentinel-Sync tables.
+-- Run once against a fresh Postgres database to create the Ibasho tables.
 
 -- Enable UUID generation if you want UUID primary keys instead of plain integers.
 -- (Optional — SERIAL/int ids are simpler for a first pass, uncomment if you want UUIDs)

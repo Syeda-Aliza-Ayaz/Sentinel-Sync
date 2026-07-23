@@ -1,8 +1,10 @@
-# Sentinel-Sync
+# Ibasho
 
-The Adaptive Campus Intelligence Hub — basically a dashboard for campus stuff (cafeteria menus, lab equipment status, library transit, an AI FAQ bot eventually) built as a bunch of small services talking to each other instead of one giant app.
+*Ibasho (居場所)* — Japanese for "a place where you belong." Felt like the right name for a dashboard whose whole point is helping students find their footing on campus: where to eat, where a lab seat is free, where the library shuttle actually is.
 
-This is my project for **CIS Community Summer Activity 2026** (advanced track). Building it phase by phase as the activity goes.
+Officially this started as **Sentinel-Sync: The Adaptive Campus Intelligence Hub**, the project blueprint assigned for **CIS Community Summer Activity 2026** (advanced track) — a decentralized dashboard for campus services (cafeteria menus, lab equipment availability, library transit tracking, an AI FAQ bot eventually), built as small independent services instead of one giant app. Renamed it to something that actually says what it's for.
+
+Building it phase by phase as the activity goes.
 
 ## Where we're at: Phase 1 ✅
 
@@ -40,7 +42,7 @@ This builds a Postgres container, runs `schema.sql` and `test_seed.sql` automati
 To poke around inside the database:
 
 ```powershell
-docker exec -it sentinel_sync_db psql -U sentinel_admin -d sentinel_sync
+docker exec -it ibasho_db psql -U sentinel_admin -d ibasho
 ```
 
 then run stuff like:

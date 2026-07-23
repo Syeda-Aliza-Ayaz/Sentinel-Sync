@@ -1,4 +1,4 @@
-# Sentinel-Sync API Contract (draft — Phase 1)
+# Ibasho API Contract (draft — Phase 1)
 
 Status: planning only, no endpoints implemented yet.
 
