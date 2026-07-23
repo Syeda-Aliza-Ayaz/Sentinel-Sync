@@ -1,0 +1,30 @@
+# docker-compose.db.yml
+# Run with: docker compose -f docker-compose.db.yml up -d
+# Spins up ONLY the database — no backend/frontend — so you can verify
+# the schema and constraints in isolation before any app code exists.
+
+services:
+  db:
+    image: postgres:16-alpine        # official Postgres image, alpine = smaller download
+    container_name: sentinel_sync_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sentinel_admin
+      POSTGRES_PASSWORD: changeme_local_only   # fine for local dev; real secrets go in .env later, never committed
+      POSTGRES_DB: sentinel_sync
+    ports:
+      - "5432:5432"                    # host:container — lets you connect from DBeaver/psql on your machine
+    volumes:
+      - sentinel_pgdata:/var/lib/postgresql/data   # named volume = data survives container restarts
+      - ./schema.sql:/docker-entrypoint-initdb.d/1_schema.sql
+      - ./test_seed.sql:/docker-entrypoint-initdb.d/2_seed.sql
+      # Postgres's official image auto-runs any .sql files in initdb.d
+      # on first boot, in filename order — that's why they're numbered.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel_admin -d sentinel_sync"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  sentinel_pgdata:
