@@ -13,7 +13,9 @@ services:
       POSTGRES_PASSWORD: changeme_local_only   # fine for local dev; real secrets go in .env later, never committed
       POSTGRES_DB: ibasho
     ports:
-      - "5432:5432"                    # host:container — lets you connect from DBeaver/psql on your machine
+      - "5433:5432"                    # host:container — 5433 because this machine already has a native
+                                        # Postgres service bound to 5432; using 5432 here would silently
+                                        # connect clients to that native install instead of this container
     volumes:
       - ibasho_pgdata:/var/lib/postgresql/data   # named volume = data survives container restarts
       - ./schema.sql:/docker-entrypoint-initdb.d/1_schema.sql

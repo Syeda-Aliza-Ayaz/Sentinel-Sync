@@ -1,0 +1,25 @@
+# docker-compose.infra.yml
+# Run with: docker compose -f docker-compose.infra.yml up -d
+# Spins up shared infrastructure other services plug into. Right now
+# that's Redis, doubling as the event bus — the "nervous system" that
+# will let independent microservices publish/subscribe to data changes
+# instead of calling each other directly.
+
+services:
+  event-bus:
+    image: redis:7-alpine
+    container_name: ibasho_event_bus
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-changeme_local_only}"]
+    ports:
+      - "6379:6379"                 # host:container — lets local services (or redis-cli) reach it
+    volumes:
+      - ibasho_redis_data:/data     # persists Redis's snapshot so queued/streamed data survives a restart
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-changeme_local_only}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  ibasho_redis_data:

@@ -1,12 +1,13 @@
-# Ibasho API Contract (draft — Phase 1)
+# Ibasho API Contract
 
-Status: planning only, no endpoints implemented yet.
+Status: `/register`, `/login`, `/me` implemented in Phase 2 (`backend/auth/`). Services routes below are still just planned — Phase 1's draft used an `/auth/` prefix, dropped here to match the Phase 2 brief, which specified bare `/register` and `/login`.
 
 ## Auth
-| Method | Route          | Body                          | Response                     |
-|--------|----------------|--------------------------------|-------------------------------|
-| POST   | /auth/register | { name, email, password }      | { user_id, name, email }      |
-| POST   | /auth/login    | { email, password }            | { access_token }               |
+| Method | Route     | Body                              | Response                          |
+|--------|-----------|-------------------------------------|--------------------------------------|
+| POST   | /register | { name, email, password }           | { user_id, name, email }             |
+| POST   | /login    | { email, password }                 | { access_token, token_type }         |
+| GET    | /me       | — (needs `Authorization: Bearer`)   | { user_id, name, email }             |
 
 ## Services / Equipment
 | Method | Route              | Body                                  | Response                                  |
