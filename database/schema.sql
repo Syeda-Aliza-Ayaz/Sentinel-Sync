@@ -27,3 +27,13 @@ CREATE TABLE services (
                     -- don't delete the service row too — just clear the reference.
     last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Phase 3 addition — content_service's other resource. Independent of `services`
+-- (equipment); notices are campus-wide announcements posted by any authenticated user.
+CREATE TABLE notices (
+    notice_id     SERIAL PRIMARY KEY,
+    title         VARCHAR(200) NOT NULL,
+    body          TEXT NOT NULL,
+    posted_by     INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
