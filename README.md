@@ -6,7 +6,7 @@ Officially this started as **Sentinel-Sync: The Adaptive Campus Intelligence Hub
 
 Building it phase by phase as the activity goes.
 
-## Where we're at: Phase 3 ✅
+## Where we're at: Phase 4 ✅
 
 ### Phase 1 — the data layer
 
@@ -28,6 +28,14 @@ Still no frontend, and no service is actually publishing/subscribing to Redis ye
 - `services/content_service/`: a second isolated FastAPI service. `PATCH /api/equipment/{id}` updates the Phase 1 `services` (equipment) table; `POST /api/notices` writes to a new `notices` table. Both are real state changes gated behind the Phase 2 JWT (verified with the same shared secret, no call back to the auth service), and both publish a JSON event to the Redis bus from Phase 2 — the event bus finally has something running through it.
 - `services/ai_assistant/`: a retrieval-augmented FAQ endpoint. Campus guideline docs (`data/campus_guidelines/*.md` — café, lab/equipment, library, general conduct) get chunked and embedded into **Milvus Lite** (real Milvus, embedded/file-backed mode — no etcd/minio/standalone containers needed) using a local `fastembed` (ONNX runtime) embedding model, so no API key is needed just to search. `POST /api/faq/query` vector-matches the question against those embeddings, then streams a **Groq**-generated answer grounded in the matched excerpts back as Server-Sent Events.
 
+### Phase 4 — the frontend
+
+- `frontend/`: a React + Tailwind CSS (v4) single-page app, built entirely against **static mock data** for now — no fetch calls to any backend service yet, per the phase brief. That wiring is Phase 5's job.
+- `Dashboard.jsx`: a filterable CSS Grid "marketplace gallery" — pill filters for Equipment & Labs / Campus Café / Library Shuttle sit above a card grid, plus a stat-tile row and a campus notices strip (the notices content mirrors `database/test_seed.sql`'s actual seeded rows, so the mock data isn't just made up out of nowhere).
+- `AIAssistant.jsx`: the FAQ bot's dedicated full-page UI — a split-screen layout (suggested-question sidebar + chat thread) with a preloaded mock conversation, a canned-response engine that keyword-matches new questions, and a floating toast stack simulating live campus events (equipment/notice/café updates) on an interval, with a manual "preview a live alert" trigger for testing the layout on demand.
+- `FloatingChat.jsx`: a Notion-style floating chat bubble (bottom-right, on every page except the dedicated assistant page itself) that pops open a compact chat widget. Its header has a real "open in new tab" icon — genuinely opens `/assistant` in a new browser tab via `react-router-dom`, not just a fake toggle. The widget and the full page share the same canned-response logic (`useFaqChat` hook, `ChatBubble`/`TypingBubble` components) so behavior stays consistent between the two surfaces.
+- Design intentionally avoids the generic AI-tool blue/purple gradient look: navy + gold + sage/terracotta palette, Fraunces (display serif) paired with Manrope (UI sans), warm cream backgrounds. Verified in an actual headless browser at desktop and mobile viewports — including driving the FAB, the widget, and the real new-tab navigation — not just eyeballed as JSX.
+
 ## What's in here
 
 ```
@@ -46,6 +54,14 @@ services/
   ai_assistant/                  → FastAPI service: LangChain + Milvus Lite + Groq RAG FAQ endpoint
     data/campus_guidelines/      → source docs embedded into the vector store
     ingest.py                    → (re)builds the Milvus Lite vector store from those docs
+frontend/                        → React + Tailwind SPA (static mock data — no live network calls yet)
+  src/components/
+    Dashboard.jsx                 → CSS Grid marketplace gallery (equipment, café, shuttle)
+    AIAssistant.jsx                → dedicated /assistant page: split-screen FAQ chat + mock toasts
+    FloatingChat.jsx               → Notion-style floating bubble + widget, pops out /assistant in a new tab
+    ChatBubble.jsx                 → shared chat-bubble/typing-indicator UI (used by both chat surfaces)
+  src/hooks/useFaqChat.js         → shared canned-response chat logic (used by both chat surfaces)
+  src/data/mockData.js            → all the static mock data every component renders from
 docker-compose.infra.yml         → Redis event bus container — now actually used by content_service
 ```
 
@@ -116,6 +132,14 @@ The first run also downloads the local embedding model (~130 MB via `fastembed`/
 ```
 Runs on `http://localhost:8002`. `POST /api/faq/query` with `{ "question": "..." }` returns a `text/event-stream` response — a `sources` event naming which guideline docs matched, then streamed `token` events with the answer, then `done`. Try it with `curl -N` (the `-N` disables buffering so you see tokens arrive as they stream) or FastAPI's `/docs` page (note `/docs` won't show the live stream itself, just the schema).
 
+**7. Frontend (Phase 4):**
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Runs on `http://localhost:5173`. Needs nothing else running — this phase is static mock data end to end, no backend services required. Toggle between "Dashboard" and "Ask Ibasho" in the top nav; the "Preview a live alert" button in the assistant view fires a mock toast on demand.
+
 To shut everything down:
 ```powershell
 docker compose -f database/docker-compose.db.yml down
@@ -125,4 +149,4 @@ docker compose -f docker-compose.infra.yml down
 
 ## What's next
 
-Phase 4 circles back to the frontend (FastAPI + React + Vite, proxying to all these services), and Phase 5 is Docker Compose orchestration tying every service + Postgres + Redis + Milvus together into one `docker compose up`.
+Phase 5 is Docker Compose orchestration — tying every service + Postgres + Redis + Milvus together into one `docker compose up`, and finally wiring the frontend's mock data over to the real APIs built in Phases 2–3.
